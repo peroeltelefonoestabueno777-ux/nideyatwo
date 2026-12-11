@@ -1,3 +1,4 @@
+
 name: FIREBOOST X Builder
 
 on:
@@ -21,16 +22,21 @@ jobs:
           java-version: '17'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: |
+          mkdir source
+          unzip FIREBOOST_X_v2_source.zip -d source
 
       - name: Build APK
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        working-directory: source
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FIREBOOST-X-APK
-          path: app/build/outputs/apk/debug/*.apk
-        
+          path: source/app/build/outputs/apk/debug/*.apk
